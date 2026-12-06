@@ -1,0 +1,73 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: quenne-meta
+
+resources:
+  - namespace.yaml
+  - serviceaccount.yaml
+  - rbac.yaml
+  - configmap.yaml
+  # Uncomment after copying secret.example.yaml → secret.yaml
+  # - secret.yaml
+
+  # Workloads
+  - workload/api/deployment.yaml
+  - workload/api/service.yaml
+  - workload/api/hpa.yaml
+  - workload/api/pdb.yaml
+
+  - workload/router/deployment.yaml
+  - workload/router/service.yaml
+  - workload/router/hpa.yaml
+  - workload/router/pdb.yaml
+
+  - workload/scheduler/deployment.yaml
+  - workload/scheduler/service.yaml
+  - workload/scheduler/pdb.yaml
+
+  - workload/policy/deployment.yaml
+  - workload/policy/service.yaml
+
+  - workload/statebus/statefulset.yaml
+  - workload/statebus/service.yaml
+
+  - workload/audit/statefulset.yaml
+  - workload/audit/service.yaml
+
+  - workload/hitl/deployment.yaml
+  - workload/hitl/service.yaml
+  - workload/hitl/pdb.yaml
+
+  - workload/otel/collector.yaml
+
+  # NetworkPolicies (default-deny first)
+  - netpol/default-deny.yaml
+  - netpol/allow-dns.yaml
+  - netpol/api.yaml
+  - netpol/router.yaml
+  - netpol/scheduler.yaml
+  - netpol/policy.yaml
+  - netpol/statebus.yaml
+  - netpol/audit.yaml
+  - netpol/hitl.yaml
+  - netpol/otel.yaml
+
+  # Optional: uncomment to expose externally
+  # - ingress.yaml
+
+images:
+  - name: quenne/meta-api
+    newTag: 1.0.0
+  - name: quenne/meta-router
+    newTag: 1.0.0
+  - name: quenne/meta-scheduler
+    newTag: 1.0.0
+  - name: quenne/meta-audit
+    newTag: 1.0.0
+  - name: quenne/meta-hitl
+    newTag: 1.0.0
+
+commonLabels:
+  app.kubernetes.io/part-of: quenne-meta
+  app.kubernetes.io/managed-by: kustomize
