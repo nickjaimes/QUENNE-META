@@ -1,0 +1,84 @@
+{
+  "$id": "https://quenne.dev/schemas/invoke-response.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "OK"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "output"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "ERROR",
+              "TIMEOUT",
+              "DENIED"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      }
+    }
+  ],
+  "description": "Subsystem→Router capability result. See QM-TS-001 §8.4.",
+  "properties": {
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "invocation_id": {
+      "pattern": "^inv_[0-9a-z]{26}$",
+      "type": "string"
+    },
+    "output": {
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "OK",
+        "ERROR",
+        "CANCELLED",
+        "TIMEOUT",
+        "DENIED"
+      ]
+    },
+    "trace_id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "type": "string"
+    },
+    "usage": {
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number"
+        ]
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "invocation_id",
+    "status",
+    "trace_id"
+  ],
+  "title": "QUENNE-META InvokeResponse",
+  "type": "object"
+}
