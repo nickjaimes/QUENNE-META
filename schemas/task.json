@@ -1,0 +1,111 @@
+{
+  "$id": "https://quenne.dev/schemas/task.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "else": {
+        "required": [
+          "capability"
+        ]
+      },
+      "if": {
+        "required": [
+          "requires"
+        ]
+      },
+      "then": {}
+    }
+  ],
+  "description": "Client-submitted unit of work. See QM-TS-001 §8.2.",
+  "properties": {
+    "capability": {
+      "pattern": "^[a-z][a-z0-9_.]{2,127}$",
+      "type": "string"
+    },
+    "constraints": {
+      "additionalProperties": false,
+      "properties": {
+        "data_classification": {
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
+        "max_latency_ms": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "preferred_subsystem": {
+          "type": "string"
+        },
+        "priority_class": {
+          "enum": [
+            "CRITICAL",
+            "HIGH",
+            "NORMAL",
+            "LOW",
+            "PREEMPTIBLE"
+          ]
+        },
+        "redact_fields": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "requires_human_approval": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "decomposition": {
+      "enum": [
+        "none",
+        "auto",
+        "auto_llm"
+      ]
+    },
+    "depends": {
+      "description": "DAG edges among requires[] entries.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "idempotency_key": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "payload": {
+      "type": "object"
+    },
+    "requires": {
+      "description": "Capabilities required for decomposition. If provided, capability may be omitted.",
+      "items": {
+        "pattern": "^[a-z][a-z0-9_.]{2,127}$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "tenant": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "version": {
+      "description": "Requested capability version (optional). Defaults to any compatible.",
+      "pattern": "^\\d+\\.(x|\\d+)$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "capability",
+    "payload"
+  ],
+  "title": "QUENNE-META Task Request",
+  "type": "object"
+}
