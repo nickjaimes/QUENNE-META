@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: statebus
+  namespace: quenne-meta
+spec:
+  type: ClusterIP
+  selector: { app.kubernetes.io/name: statebus }
+  ports: [{ name: redis, port: 6379, targetPort: redis }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: statebus-headless
+  namespace: quenne-meta
+spec:
+  clusterIP: None
+  selector: { app.kubernetes.io/name: statebus }
+  ports: [{ name: redis, port: 6379, targetPort: redis }]
