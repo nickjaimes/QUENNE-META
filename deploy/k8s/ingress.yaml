@@ -1,0 +1,32 @@
+# Assumes ingress-nginx is installed. Adjust annotations for your controller.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: quenne-meta
+  namespace: quenne-meta
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [meta.quenne.example.com]
+      secretName: quenne-meta-tls
+  rules:
+    - host: meta.quenne.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port: { number: 80 }
+          - path: /approvals
+            pathType: Prefix
+            backend:
+              service:
+                name: hitl
+                port: { number: 80 }
