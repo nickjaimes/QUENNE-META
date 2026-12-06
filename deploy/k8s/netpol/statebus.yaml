@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: statebus
+  namespace: quenne-meta
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: statebus }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: router } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: scheduler } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: hitl } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: audit } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: api } }
+      ports: [{ protocol: TCP, port: 6379 }]
+    # Replication between statebus pods (headless)
+    - from:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: statebus } }
+      ports: [{ protocol: TCP, port: 6379 }]
