@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: policy
+  namespace: quenne-meta
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: policy }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: api } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: router } }
+      ports: [{ protocol: TCP, port: 8181 }]
+  egress:
+    - to:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: otel-collector } }
+      ports: [{ protocol: TCP, port: 4317 }]
