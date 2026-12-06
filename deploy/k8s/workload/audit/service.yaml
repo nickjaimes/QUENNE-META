@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: audit
+  namespace: quenne-meta
+spec:
+  type: ClusterIP
+  selector: { app.kubernetes.io/name: audit }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: audit-headless
+  namespace: quenne-meta
+spec:
+  clusterIP: None
+  selector: { app.kubernetes.io/name: audit }
+  ports: [{ name: http, port: 80, targetPort: http }]
