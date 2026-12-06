@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: router
+  namespace: quenne-meta
+  labels: { app.kubernetes.io/name: router, app.kubernetes.io/part-of: quenne-meta }
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app.kubernetes.io/name: router }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: router, app.kubernetes.io/part-of: quenne-meta }
+    spec:
+      serviceAccountName: quenne-meta
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        fsGroup: 65532
+        seccompProfile: { type: RuntimeDefault }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app.kubernetes.io/name: router }
+      containers:
+        - name: router
+          image: quenne/meta-router:1.0.0
+          args: ["serve", "--config", "/etc/quenne/meta.yaml"]
+          ports: [{ name: http, containerPort: 8080 }]
+          env:
+            - name: QUENNE_COMPONENT
+              value: router
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: config, mountPath: /etc/quenne, readOnly: true }
+            - { name: tmp,    mountPath: /tmp }
+          resources:
+            requests: { cpu: "500m", memory: "1Gi"  }
+            limits:   { cpu: "2",    memory: "2Gi"  }
+          livenessProbe:
+            httpGet: { path: /v1/healthz, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: { path: /v1/readyz, port: http }
+            initialDelaySeconds: 3
+            periodSeconds: 10
+      volumes:
+        - name: config
+          configMap: { name: quenne-meta-config, items: [{ key: meta.yaml, path: meta.yaml }] }
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 64Mi }
