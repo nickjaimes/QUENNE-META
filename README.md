@@ -9,6 +9,7 @@
 [![Status](https://img.shields.io/badge/status-alpha-orange.svg)](#roadmap)
 [![Ecosystem](https://img.shields.io/badge/QUENNE-Stacked%20Intelligence-blueviolet.svg)](#the-quenne-ecosystem)
 [![Whitepaper](https://img.shields.io/badge/whitepaper-v1.0-blue.svg)](docs/QUENNE-META-WHITEPAPER.md)
+[![Spec](https://img.shields.io/badge/spec-QM--TS--001%20v1.0.0-blue.svg)](docs/QM-TS-001.md)
 
 ---
 
