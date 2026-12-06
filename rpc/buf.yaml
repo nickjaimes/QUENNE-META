@@ -1,0 +1,13 @@
+version: v2
+name: buf.build/quenne/meta
+lint:
+  use:
+    - STANDARD
+  except:
+    - PACKAGE_VERSION_SUFFIX      # we use /v1 as the version, not a suffix
+    - SERVICE_SUFFIX              # we intentionally suffix with Service
+breaking:
+  use:
+    - FILE
+modules:
+  - path: .
