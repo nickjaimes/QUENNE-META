@@ -1,0 +1,238 @@
+{
+  "$id": "https://quenne.dev/schemas/manifest-1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Declarative description of a subsystem participating in QUENNE-META. See QM-TS-001 §7.3 and §8.1.",
+  "properties": {
+    "capabilities": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "cost_model": {
+            "additionalProperties": false,
+            "properties": {
+              "price_per_unit": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "unit": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "id": {
+            "description": "Capability identifier, e.g. text.generate",
+            "pattern": "^[a-z][a-z0-9_.]{2,127}$",
+            "type": "string"
+          },
+          "inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "outputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "qos": {
+            "additionalProperties": false,
+            "properties": {
+              "max_concurrency": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "p50_ms": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "p99_ms": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "version": {
+            "description": "Major or major.minor. 'x' denotes any minor.",
+            "pattern": "^\\d+\\.(x|\\d+)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "inputs",
+          "outputs"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "description": {
+      "maxLength": 1024,
+      "type": "string"
+    },
+    "domain": {
+      "enum": [
+        "edge",
+        "cloud",
+        "orbital",
+        "swarm"
+      ]
+    },
+    "governance": {
+      "additionalProperties": false,
+      "properties": {
+        "approvers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "data_classification_max": {
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
+        "on_interrupt": {
+          "description": "Per ADR-0007; relevant for CRITICAL capabilities.",
+          "enum": [
+            "safe_hold",
+            "complete",
+            "abort"
+          ]
+        },
+        "requires_human_approval": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "interfaces": {
+      "additionalProperties": false,
+      "properties": {
+        "auth": {
+          "type": "string"
+        },
+        "health": {
+          "format": "uri",
+          "type": "string"
+        },
+        "metrics": {
+          "format": "uri",
+          "type": "string"
+        },
+        "rpc": {
+          "format": "uri",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rpc",
+        "health"
+      ],
+      "type": "object"
+    },
+    "maintainers": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "contact": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "name": {
+      "description": "Lowercase subsystem name; unique per major version within a tenant.",
+      "pattern": "^[a-z][a-z0-9-]{2,63}$",
+      "type": "string"
+    },
+    "resources": {
+      "additionalProperties": false,
+      "properties": {
+        "compute": {
+          "additionalProperties": false,
+          "properties": {
+            "count": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "memory_gb": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "type": {
+              "enum": [
+                "cpu",
+                "gpu",
+                "tpu",
+                "fpga",
+                "photonic",
+                "quantum"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "energy_class": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "network": {
+          "additionalProperties": false,
+          "properties": {
+            "egress_mbps": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "version": {
+      "description": "SemVer of the subsystem.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "name",
+    "version",
+    "domain",
+    "capabilities",
+    "interfaces"
+  ],
+  "title": "QUENNE Subsystem Manifest v1.0",
+  "type": "object"
+}
