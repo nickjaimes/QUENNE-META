@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: quenne-meta-config
+  namespace: quenne-meta
+  labels: { app.kubernetes.io/part-of: quenne-meta }
+data:
+  meta.yaml: |
+    orchestrator:
+      bind: 0.0.0.0:8080
+      grpc_bind: 0.0.0.0:9090
+    registry:
+      health_interval_s: 15
+      cache_staleness_s: 60
+    policy:
+      backend: opa
+      timeout_ms: 200
+      bundle_source: http://policy.quenne-meta.svc.cluster.local:8181/bundles/quenne
+    scheduler:
+      max_queue: 100000
+    state_bus:
+      backend: redis
+      url: redis://statebus.quenne-meta.svc.cluster.local:6379/0
+    hitl:
+      default_ttl_s: 86400
+    audit:
+      anchor_interval: 10000
+      retention_days: 90
+    telemetry:
+      exporter: otlp
+      endpoint: http://otel-collector.quenne-meta.svc.cluster.local:4317
+      sampling_ratio: 0.1
+  default.rego: |
+    package quenne.policy
+
+    default allow := false
+
+    allow {
+        input.action == "task.admit"
+        input.task.constraints.data_classification != "restricted"
+    }
+
+    allow {
+        input.action == "subsystem.invoke"
+        input.task.constraints.data_classification != "restricted"
+        not killswitch_active(input.subsystem.id)
+    }
+
+    require_approval {
+        input.action == "subsystem.invoke"
+        input.step.constraints.requires_human_approval == true
+    }
+
+    deny {
+        input.action == "subsystem.invoke"
+        input.task.constraints.data_classification == "restricted"
+        input.subsystem.domain != "cloud"
+    }
+
+    killswitch_active(id) {
+        data.killswitch.scopes[_] == id
+    }
