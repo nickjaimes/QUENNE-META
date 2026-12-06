@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: hitl
+  namespace: quenne-meta
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: hitl }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: api } }
+      ports: [{ protocol: TCP, port: 8080 }]
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress-nginx } }
+      ports: [{ protocol: TCP, port: 8080 }]
+  egress:
+    - to:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: statebus } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: audit } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: otel-collector } }
+      ports:
+        - { protocol: TCP, port: 6379 }
+        - { protocol: TCP, port: 8080 }
+        - { protocol: TCP, port: 4317 }
