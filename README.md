@@ -8,6 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/status-alpha-orange.svg)](#roadmap)
 [![Ecosystem](https://img.shields.io/badge/QUENNE-Stacked%20Intelligence-blueviolet.svg)](#the-quenne-ecosystem)
+[![Whitepaper](https://img.shields.io/badge/whitepaper-v1.0-blue.svg)](docs/QUENNE-META-WHITEPAPER.md)
 
 ---
 
@@ -203,7 +204,7 @@ QUENNE-META is part of the open QUENNE Stacked Intelligence ecosystem. Contribut
  
 📄 License
  
-MIT © Nick Jaimes — see LICENSE. 
+MIT © Nicolas E. Santiago — see LICENSE. 
  
 🔗 Related Repositories
 • QUENNE-LLM — language model subsystem
@@ -220,7 +221,7 @@ MIT © Nick Jaimes — see LICENSE.
 ### What to do next
 1. **Create the repo** `QUENNE-META` (MIT license, matching your convention).
 2. **Paste this README** as the root `README.md`.
-3. **Add a stub `LICENSE`** (MIT, © Nick Jaimes) and a placeholder `CONTRIBUTING.md`.
+3. **Add a stub `LICENSE`** (MIT, © Nicolas E. Santiago) and a placeholder `CONTRIBUTING.md`.
 4. **Scaffold the tree** I'd suggest next:
  
 QUENNE-META/
