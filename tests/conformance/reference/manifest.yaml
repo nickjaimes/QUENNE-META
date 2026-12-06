@@ -1,0 +1,32 @@
+schema_version: '1.0'
+name: quenne-echo
+version: 0.1.0
+description: QUENNE reference echo subsystem (conformance testing)
+maintainers:
+- name: Conformance Suite
+domain: cloud
+capabilities:
+- id: echo.run
+  version: 1.x
+  inputs:
+  - payload
+  outputs:
+  - echo
+  qos:
+    p50_ms: 1
+    p99_ms: 5
+resources:
+  compute:
+    type: cpu
+    count: 1
+    memory_gb: 1
+governance:
+  data_classification_max: internal
+  requires_human_approval: false
+  approvers: []
+  on_interrupt: safe_hold
+interfaces:
+  rpc: http://mock-subsystem.local/rpc
+  health: http://mock-subsystem.local/health
+  metrics: http://mock-subsystem.local/metrics
+  auth: spiffe://quenne/echo
