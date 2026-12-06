@@ -1,0 +1,74 @@
+{
+  "$id": "https://quenne.dev/schemas/invoke-request.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Router→Subsystem capability invocation. See QM-TS-001 §8.4.",
+  "properties": {
+    "approval_token": {
+      "description": "Present when HITL approval was required. Single-use (QM-TS-001 §6.6.6).",
+      "pattern": "^apr_[0-9a-z]{26}$",
+      "type": "string"
+    },
+    "capability": {
+      "pattern": "^[a-z][a-z0-9_.]{2,127}$",
+      "type": "string"
+    },
+    "constraints": {
+      "additionalProperties": false,
+      "properties": {
+        "data_classification": {
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
+        "max_latency_ms": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "redact_fields": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "deadline_ms": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "idempotency_key": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "invocation_id": {
+      "pattern": "^inv_[0-9a-z]{26}$",
+      "type": "string"
+    },
+    "payload": {
+      "type": "object"
+    },
+    "task_id": {
+      "pattern": "^tsk_[0-9a-z]{26}$",
+      "type": "string"
+    },
+    "trace_id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "invocation_id",
+    "task_id",
+    "trace_id",
+    "capability",
+    "payload",
+    "deadline_ms"
+  ],
+  "title": "QUENNE-META InvokeRequest",
+  "type": "object"
+}
