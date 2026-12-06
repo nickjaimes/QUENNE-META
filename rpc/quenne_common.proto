@@ -1,0 +1,160 @@
+syntax = "proto3";
+
+package quenne.common.v1;
+
+option go_package = "github.com/nickjaimes/QUENNE-META/gen/go/quenne/common/v1;commonv1";
+option java_multiple_files = true;
+option java_package = "dev.quenne.meta.common.v1";
+option csharp_namespace = "Quenne.Meta.Common.V1";
+
+import "google/protobuf/timestamp.proto";
+
+// ---------------------------------------------------------------------------
+// Enumerations (shared across META and Subsystem contracts)
+// ---------------------------------------------------------------------------
+
+enum DataClassification {
+  DATA_CLASSIFICATION_UNSPECIFIED   = 0;
+  DATA_CLASSIFICATION_PUBLIC        = 1;
+  DATA_CLASSIFICATION_INTERNAL      = 2;
+  DATA_CLASSIFICATION_CONFIDENTIAL  = 3;
+  DATA_CLASSIFICATION_RESTRICTED    = 4;
+}
+
+enum PriorityClass {
+  PRIORITY_CLASS_UNSPECIFIED   = 0;
+  PRIORITY_CLASS_CRITICAL      = 1;
+  PRIORITY_CLASS_HIGH          = 2;
+  PRIORITY_CLASS_NORMAL        = 3;
+  PRIORITY_CLASS_LOW           = 4;
+  PRIORITY_CLASS_PREEMPTIBLE   = 5;
+}
+
+enum Domain {
+  DOMAIN_UNSPECIFIED  = 0;
+  DOMAIN_EDGE         = 1;
+  DOMAIN_CLOUD        = 2;
+  DOMAIN_ORBITAL      = 3;
+  DOMAIN_SWARM        = 4;
+}
+
+enum HealthState {
+  HEALTH_STATE_UNSPECIFIED  = 0;
+  HEALTH_STATE_HEALTHY      = 1;
+  HEALTH_STATE_DEGRADED     = 2;
+  HEALTH_STATE_UNAVAILABLE  = 3;
+}
+
+enum TaskStatus {
+  TASK_STATUS_UNSPECIFIED        = 0;
+  TASK_STATUS_QUEUED             = 1;
+  TASK_STATUS_RUNNING            = 2;
+  TASK_STATUS_AWAITING_APPROVAL  = 3;
+  TASK_STATUS_COMPLETED          = 4;
+  TASK_STATUS_FAILED             = 5;
+  TASK_STATUS_CANCELLED          = 6;
+}
+
+enum InvokeStatus {
+  INVOKE_STATUS_UNSPECIFIED  = 0;
+  INVOKE_STATUS_OK           = 1;
+  INVOKE_STATUS_ERROR        = 2;
+  INVOKE_STATUS_CANCELLED    = 3;
+  INVOKE_STATUS_TIMEOUT      = 4;
+  INVOKE_STATUS_DENIED       = 5;
+}
+
+enum PolicyDecisionType {
+  POLICY_DECISION_TYPE_UNSPECIFIED            = 0;
+  POLICY_DECISION_TYPE_ALLOW                  = 1;
+  POLICY_DECISION_TYPE_DENY                   = 2;
+  POLICY_DECISION_TYPE_REQUIRE_APPROVAL       = 3;
+  POLICY_DECISION_TYPE_ALLOW_WITH_CONSTRAINTS = 4;
+}
+
+enum ApprovalStatus {
+  APPROVAL_STATUS_UNSPECIFIED  = 0;
+  APPROVAL_STATUS_PENDING      = 1;
+  APPROVAL_STATUS_APPROVED     = 2;
+  APPROVAL_STATUS_DENIED       = 3;
+  APPROVAL_STATUS_EXPIRED      = 4;
+}
+
+enum KillSwitchScopeKind {
+  KILL_SWITCH_SCOPE_KIND_UNSPECIFIED  = 0;
+  KILL_SWITCH_SCOPE_KIND_GLOBAL       = 1;
+  KILL_SWITCH_SCOPE_KIND_DOMAIN       = 2;
+  KILL_SWITCH_SCOPE_KIND_SUBSYSTEM    = 3;
+  KILL_SWITCH_SCOPE_KIND_CAPABILITY   = 4;
+}
+
+enum DrainMode {
+  DRAIN_MODE_UNSPECIFIED       = 0;
+  DRAIN_MODE_ABORT             = 1;
+  DRAIN_MODE_COMPLETE_CURRENT  = 2;
+}
+
+enum PolicyHook {
+  POLICY_HOOK_UNSPECIFIED   = 0;
+  POLICY_HOOK_ADMISSION     = 1;
+  POLICY_HOOK_PRE_DISPATCH  = 2;
+  POLICY_HOOK_POST_RESULT   = 3;
+  POLICY_HOOK_SCHEDULED     = 4;
+}
+
+enum OnFailure {
+  ON_FAILURE_UNSPECIFIED  = 0;
+  ON_FAILURE_ABORT        = 1;
+  ON_FAILURE_ROLLBACK     = 2;
+  ON_FAILURE_CONTINUE     = 3;
+}
+
+enum OnInterrupt {
+  ON_INTERRUPT_UNSPECIFIED  = 0;
+  ON_INTERRUPT_SAFE_HOLD    = 1;
+  ON_INTERRUPT_COMPLETE     = 2;
+  ON_INTERRUPT_ABORT        = 3;
+}
+
+// ---------------------------------------------------------------------------
+// Shared value types
+// ---------------------------------------------------------------------------
+
+// W3C Trace Context (RFC-compatible shape).
+message TraceContext {
+  string trace_id     = 1;  // 32 lowercase hex chars
+  string span_id      = 2;  // 16 lowercase hex chars
+  string trace_flags  = 3;  // e.g. "01"
+  string trace_state  = 4;  // optional W3C tracestate
+}
+
+// Problem-detail style error envelope used by META and Subsystems.
+message Error {
+  string code      = 1;  // e.g. POLICY_DENIED
+  string message   = 2;
+  string trace_id  = 3;
+  string details   = 4;  // JSON string
+}
+
+// Tenant + caller identity propagated across all META calls.
+message CallContext {
+  string tenant              = 1;
+  string client              = 2;
+  TraceContext trace_context = 3;
+  google.protobuf.Timestamp ts = 4;
+}
+
+message ResourceDemand {
+  Domain domain       = 1;
+  double compute      = 2;
+  double memory_gb    = 3;
+  double egress_mbps  = 4;
+}
+
+// Health snapshot returned by /health and Health RPC.
+message HealthReport {
+  HealthState state       = 1;
+  string reason           = 2;
+  google.protobuf.Timestamp observed_at = 3;
+  map<string, string> labels = 4;
+}
