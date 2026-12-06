@@ -1,0 +1,89 @@
+{
+  "$id": "https://quenne.dev/schemas/audit-entry.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Append-only, Merkle-chained ledger entry. See QM-TS-001 §6.8.2.",
+  "properties": {
+    "action": {
+      "enum": [
+        "task.admit",
+        "task.deny",
+        "task.complete",
+        "task.fail",
+        "plan.created",
+        "plan.completed",
+        "plan.failed",
+        "policy.decision",
+        "policy.bypass.granted",
+        "policy.bundle.loaded",
+        "policy.bundle.invalid",
+        "approval.requested",
+        "approval.decided",
+        "approval.expired",
+        "killswitch.engaged",
+        "killswitch.released",
+        "registry.register",
+        "registry.deregister",
+        "registry.health.change",
+        "subsystem.invoke",
+        "subsystem.result",
+        "subsystem.timeout",
+        "state.write",
+        "state.read_sensitive",
+        "audit.read",
+        "audit.verify",
+        "audit.chain.broken",
+        "audit.dropped"
+      ],
+      "type": "string"
+    },
+    "actor": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "decision": {
+      "type": "string"
+    },
+    "hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "prev_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "seq": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "subject": {
+      "type": "object"
+    },
+    "tenant": {
+      "type": "string"
+    },
+    "trace_id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "type": "string"
+    },
+    "ts": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "seq",
+    "ts",
+    "trace_id",
+    "actor",
+    "action",
+    "decision",
+    "prev_hash",
+    "hash"
+  ],
+  "title": "QUENNE-META Audit Entry",
+  "type": "object"
+}
