@@ -1,0 +1,28 @@
+# Minimal RBAC: the control plane does not need to talk to the K8s API.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: quenne-meta-readonly
+  namespace: quenne-meta
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["quenne-meta-secrets"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: quenne-meta-readonly
+  namespace: quenne-meta
+subjects:
+  - kind: ServiceAccount
+    name: quenne-meta
+    namespace: quenne-meta
+roleRef:
+  kind: Role
+  name: quenne-meta-readonly
+  apiGroup: rbac.authorization.k8s.io
