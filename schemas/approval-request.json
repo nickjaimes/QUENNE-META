@@ -1,0 +1,84 @@
+{
+  "$id": "https://quenne.dev/schemas/approval-request.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "HITL approval object. See QM-TS-001 §6.6.3.",
+  "properties": {
+    "action": {
+      "type": "string"
+    },
+    "approvers": {
+      "items": {
+        "pattern": "^(role|user|group):.+$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "capability": {
+      "type": "string"
+    },
+    "context": {
+      "type": "object"
+    },
+    "decided_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "decided_by": {
+      "type": "string"
+    },
+    "expires_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "payload_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "plan_id": {
+      "pattern": "^pln_[0-9a-z]{26}$",
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "request_id": {
+      "pattern": "^apr_[0-9a-z]{26}$",
+      "type": "string"
+    },
+    "requested_by": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "PENDING",
+        "APPROVED",
+        "DENIED",
+        "EXPIRED"
+      ]
+    },
+    "step_id": {
+      "pattern": "^s[0-9]+$",
+      "type": "string"
+    },
+    "task_id": {
+      "pattern": "^tsk_[0-9a-z]{26}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "request_id",
+    "task_id",
+    "plan_id",
+    "step_id",
+    "action",
+    "requested_by",
+    "approvers",
+    "expires_at",
+    "status"
+  ],
+  "title": "QUENNE-META Approval Request",
+  "type": "object"
+}
