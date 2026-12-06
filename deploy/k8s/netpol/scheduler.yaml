@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: scheduler
+  namespace: quenne-meta
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: scheduler }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: api } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: router } }
+      ports: [{ protocol: TCP, port: 8080 }]
+  egress:
+    - to:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: statebus } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: otel-collector } }
+      ports:
+        - { protocol: TCP, port: 6379 }
+        - { protocol: TCP, port: 4317 }
