@@ -1,0 +1,33 @@
+schema_version: "1.0"
+name: quenne-llm
+version: "1.4.0"
+description: "QUENNE language model inference subsystem"
+maintainers:
+  - name: Nicolas E. Santiago
+    contact: nick@quenne.dev
+domain: cloud
+capabilities:
+  - id: text.generate
+    version: "1.x"
+    inputs:  [prompt, context]
+    outputs: [text]
+    qos: { p50_ms: 400, p99_ms: 2500, max_concurrency: 128 }
+    cost_model: { unit: tokens, price_per_unit: 0.000002 }
+  - id: text.reason
+    version: "1.x"
+    inputs:  [prompt]
+    outputs: [plan]
+    qos: { p99_ms: 3000 }
+resources:
+  compute: { type: gpu, count: 1, memory_gb: 40 }
+  network: { egress_mbps: 500 }
+  energy_class: medium
+governance:
+  data_classification_max: internal
+  requires_human_approval: false
+  approvers: [ai-safety-role]
+interfaces:
+  rpc:     https://quenne-llm.internal:443/rpc
+  health:  https://quenne-llm.internal:443/health
+  metrics: https://quenne-llm.internal:443/metrics
+  auth:    spiffe://quenne/llm
