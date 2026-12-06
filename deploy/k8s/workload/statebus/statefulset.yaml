@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: statebus
+  namespace: quenne-meta
+  labels: { app.kubernetes.io/name: statebus, app.kubernetes.io/part-of: quenne-meta }
+spec:
+  serviceName: statebus-headless
+  replicas: 3
+  selector:
+    matchLabels: { app.kubernetes.io/name: statebus }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: statebus, app.kubernetes.io/part-of: quenne-meta }
+    spec:
+      serviceAccountName: quenne-meta
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        fsGroup: 999
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          args:
+            - "redis-server"
+            - "--appendonly"
+            - "yes"
+            - "--maxmemory"
+            - "2gb"
+            - "--maxmemory-policy"
+            - "noeviction"
+            - "--requirepass"
+            - "$(REDIS_PASSWORD)"
+          ports: [{ name: redis, containerPort: 6379 }]
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom: { secretKeyRef: { name: quenne-meta-secrets, key: redis-password } }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+          resources:
+            requests: { cpu: "500m", memory: "2Gi" }
+            limits:   { cpu: "2",    memory: "2Gi" }
+          livenessProbe:
+            tcpSocket: { port: redis }
+            periodSeconds: 15
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "redis-cli -a \"$REDIS_PASSWORD\" ping | grep -q PONG"]
+            periodSeconds: 10
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests: { storage: 20Gi }
