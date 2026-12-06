@@ -1,0 +1,108 @@
+{
+  "$id": "https://quenne.dev/schemas/plan.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Deterministic DAG produced by the Task Router. See QM-TS-001 §8.3.",
+  "properties": {
+    "plan_hash": {
+      "description": "SHA-256 over canonical JSON of steps[] (INV-8 determinism attestation).",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "plan_id": {
+      "pattern": "^pln_[0-9a-z]{26}$",
+      "type": "string"
+    },
+    "planner_attestation": {
+      "additionalProperties": false,
+      "description": "Present only when decomposition was LLM-based (ADR-0002).",
+      "properties": {
+        "model_hash": {
+          "type": "string"
+        },
+        "prompt_hash": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "steps": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "pattern": "^[a-z][a-z0-9_.]{2,127}$",
+            "type": "string"
+          },
+          "constraints": {
+            "type": "object"
+          },
+          "depends_on": {
+            "items": {
+              "pattern": "^s[0-9]+$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "on_failure": {
+            "description": "Compensation policy for partial plan failure (QM-TS-001 §10.6).",
+            "enum": [
+              "abort",
+              "rollback",
+              "continue"
+            ]
+          },
+          "policy_hooks": {
+            "items": {
+              "enum": [
+                "admission",
+                "pre_dispatch",
+                "post_result",
+                "scheduled"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "step_id": {
+            "pattern": "^s[0-9]+$",
+            "type": "string"
+          },
+          "subsystem": {
+            "pattern": "^[a-z][a-z0-9-]{2,63}@\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_id",
+          "capability",
+          "subsystem"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "task_id": {
+      "pattern": "^tsk_[0-9a-z]{26}$",
+      "type": "string"
+    },
+    "trace_id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "plan_id",
+    "task_id",
+    "trace_id",
+    "steps",
+    "plan_hash"
+  ],
+  "title": "QUENNE-META Plan",
+  "type": "object"
+}
