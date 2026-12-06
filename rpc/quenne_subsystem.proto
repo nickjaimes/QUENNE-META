@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package quenne.subsystem.v1;
+
+option go_package = "github.com/nickjaimes/QUENNE-META/gen/go/quenne/subsystem/v1;subsystemv1";
+option java_multiple_files = true;
+option java_package = "dev.quenne.subsystem.v1";
+option csharp_namespace = "Quenne.Subsystem.V1";
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
+import "quenne_common.proto";
+
+// ---------------------------------------------------------------------------
+// The Subsystem contract. Every META-addressable subsystem MUST implement this.
+// See QM-TS-001 §7 (Subsystem Contract) and §9.7.
+// ---------------------------------------------------------------------------
+
+service SubsystemService {
+  rpc Invoke(InvokeRequest) returns (InvokeResponse);
+  rpc Health(HealthRequest) returns (quenne.common.v1.HealthReport);
+  rpc Metrics(MetricsRequest) returns (MetricsResponse);
+  rpc Cancel(CancelRequest) returns (CancelResponse);
+}
+
+message InvokeRequest {
+  string invocation_id  = 1;
+  string task_id        = 2;
+  string step_id        = 3;
+  quenne.common.v1.TraceContext trace_context = 4;
+  string capability     = 5;
+  google.protobuf.Struct payload = 6;
+  InvokeConstraints constraints = 7;
+  string idempotency_key = 8;  // sha256:...
+  int32 deadline_ms     = 9;
+  string approval_token = 10;  // apr_... when HITL required (single-use)
+  string tenant         = 11;
+}
+
+message InvokeConstraints {
+  int32 max_latency_ms = 1;
+  quenne.common.v1.DataClassification data_classification = 2;
+  repeated string redact_fields = 3;
+}
+
+message InvokeResponse {
+  string invocation_id  = 1;
+  quenne.common.v1.InvokeStatus status = 2;
+  google.protobuf.Struct output = 3;
+  InvokeUsage usage = 4;
+  string trace_id = 5;
+  string error    = 6;
+  google.protobuf.Timestamp completed_at = 7;
+}
+
+message InvokeUsage {
+  int64 tokens = 1;
+  double compute_seconds = 2;
+  double memory_gb_seconds = 3;
+  map<string, double> custom = 4;
+}
+
+message HealthRequest {}
+
+message MetricsRequest {
+  bool include_histograms = 1;
+}
+
+message MetricsResponse {
+  string prometheus_text = 1;  // raw exposition body
+}
+
+message CancelRequest {
+  string invocation_id = 1;
+  string reason        = 2;
+  quenne.common.v1.TraceContext trace_context = 3;
+}
+
+message CancelResponse {
+  bool cancelled = 1;
+  quenne.common.v1.InvokeStatus status = 2;
+}
