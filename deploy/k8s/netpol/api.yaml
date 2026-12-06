@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api
+  namespace: quenne-meta
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: api }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress-nginx } }
+      ports:
+        - { protocol: TCP, port: 8080 }
+        - { protocol: TCP, port: 9090 }
+  egress:
+    - to:
+        - podSelector: { matchLabels: { app.kubernetes.io/name: router } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: policy } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: scheduler } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: audit } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: hitl } }
+        - podSelector: { matchLabels: { app.kubernetes.io/name: otel-collector } }
+      ports:
+        - { protocol: TCP, port: 8080 }
+        - { protocol: TCP, port: 9090 }
+        - { protocol: TCP, port: 8181 }
+        - { protocol: TCP, port: 4317 }
